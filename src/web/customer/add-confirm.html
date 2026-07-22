@@ -3,18 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>案件情報入力</title>
-    <!-- Bootstrap CSSの読み込み -->
+    <title>顧客情報確認</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
 </head>
 <body>
     <div class="container mt-5">
-        <!-- ここにHTMLを書く -->
+        <h2 class="mb-4">以下の内容で登録します。よろしいですか?</h2>
+        <table class="table table-bordered">
+            <tbody>
+                <tr><th>会社名</th><td id="companyName"></td></tr>
+                <tr><th>業種</th><td id="industry"></td></tr>
+                <tr><th>連絡先</th><td id="contact"></td></tr>
+                <tr><th>所在地</th><td id="location"></td></tr>
+            </tbody>
+        </table>
+        <button id="back-btn" class="btn btn-secondary">戻る</button>
+        <button id="confirm-btn" class="btn btn-primary">登録する</button>
     </div>
     <script type="module">
-        <!-- ここにJSを書く -->
+        import config from '../config.js';
+
+        // 保存しておいた入力内容を取得
+        const dataStr = sessionStorage.getItem('customerFormData');
+        if (!dataStr) {
+            // 入力データがない場合(直接このページに来た場合など)は入力画面に戻す
+            window.location.href = './add.html';
+        }
+        const data = JSON.parse(dataStr);
+
+        // 画面に表示
+        document.getElementById('companyName').textContent = data.companyName;
+        document.getElementById('industry').textContent = data.industry;
+        document.getElementById('contact').textContent = data.contact;
+        document.getElementById('location').textContent = data.location;
+
+        // 「戻る」ボタン: 入力画面に戻る
+        document.getElementById('back-btn').addEventListener('click', function() {
+            window.location.href = './add.html';
+        });
+
+        // 「登録する」ボタン: ここで初めてAPIに送信する
+        document.getElementById('confirm-btn').addEventListener('click', function() {
+            fetch(config.apiUrl + '/add-customer', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: new URLSearchParams(data)
+            }).then(response => response.json())
+              .then(result => {
+                if (result.success) {
+                    alert('顧客情報が正常に保存されました。');
+                    sessionStorage.removeItem('customerFormData');
+                    window.location.href = './list.html';
+                } else {
+                    alert('保存に失敗しました。');
+                }
+              })
+              .catch(error => console.error('Error:', error));
+        });
     </script>
-    <!-- BootstrapのJavaScriptの読み込み -->
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>

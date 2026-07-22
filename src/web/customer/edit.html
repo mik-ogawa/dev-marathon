@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顧客情報編集</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2 class="mb-4">顧客情報を編集</h2>
+        <form id="edit-form">
+            <div class="form-group">
+                <label for="companyName">会社名:</label>
+                <input type="text" class="form-control" id="companyName" name="companyName" required>
+            </div>
+            <div class="form-group">
+                <label for="industry">業種:</label>
+                <input type="text" class="form-control" id="industry" name="industry" required>
+            </div>
+            <div class="form-group">
+                <label for="contact">連絡先:</label>
+                <input type="text" class="form-control" id="contact" name="contact" required>
+            </div>
+            <div class="form-group">
+                <label for="location">所在地:</label>
+                <input type="text" class="form-control" id="location" name="location" required>
+            </div>
+            <button type="submit" class="btn btn-primary">更新する</button>
+            <a href="./list.html" class="btn btn-secondary">戻る</a>
+        </form>
+    </div>
+    <script type="module">
+        import config from '../config.js';
+        const params = new URLSearchParams(window.location.search);
+        const customerId = params.get('customerId');
+
+        // 既存データを取得してフォームに反映
+        fetch(`${config.apiUrl}/customer/${customerId}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('companyName').value = data.company_name;
+                document.getElementById('industry').value = data.industry;
+                document.getElementById('contact').value = data.contact;
+                document.getElementById('location').value = data.location;
+            })
+            .catch(error => console.error('Error:', error));
+
+        // 送信時、確認画面を挟まずそのままPUT
+        document.getElementById('edit-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+            fetch(`${config.apiUrl}/customer/${customerId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: new URLSearchParams(data)
+            }).then(response => response.json())
+              .then(result => {
+                if (result.success) {
+                    alert('顧客情報を更新しました。');
+                    window.location.href = './list.html';
+                } else {
+                    alert('更新に失敗しました。');
+                }
+              })
+              .catch(error => console.error('Error:', error));
+        });
+    </script>
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+</body>
+</html>
